@@ -176,6 +176,7 @@ export function AdminDashboardLive({ adminBasePath }: { adminBasePath: string })
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshToken, setRefreshToken] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -201,7 +202,7 @@ export function AdminDashboardLive({ adminBasePath }: { adminBasePath: string })
       active = false;
       window.clearInterval(timer);
     };
-  }, [adminBasePath, days]);
+  }, [adminBasePath, days, refreshToken]);
 
   const maxValue = useMemo(() => Math.max(1, ...(snapshot?.trend.map((point) => point.orders) ?? [])), [snapshot]);
   const maxPaymentValue = useMemo(() => Math.max(
@@ -232,6 +233,9 @@ export function AdminDashboardLive({ adminBasePath }: { adminBasePath: string })
             <option value={30}>30 jours</option>
             <option value={90}>90 jours</option>
           </select>
+          <button type="button" className="button button-secondary" onClick={() => setRefreshToken((token) => token + 1)} disabled={refreshing}>
+            Actualiser maintenant
+          </button>
           <span className="dashboard-refresh" role="status">{refreshing ? "Actualisation…" : "Actualisation auto · 30 s"}</span>
         </div>
       </div>
