@@ -23,6 +23,12 @@ export type DailyRevenueSeries = {
   points: { day: string; amount: number }[];
 };
 
+export type DailyWhatsappPoint = {
+  day: string;
+  prepared: number;
+  sent: number;
+};
+
 function getDayRange(days: number, now: Date): string[] {
   const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const firstDay = new Date(today);
@@ -94,4 +100,24 @@ export function buildDailyRevenueTrend(
       currency,
       points: dayRange.map((day) => ({ day, amount: amountsByDay.get(day) ?? 0 })),
     }));
+}
+
+export function buildDailyWhatsappTrend(
+  rows: { prepared_at: string | null; sent_at: string | null }[],
+  days: number,
+  now = new Date(),
+): DailyWhatsappPoint[] {
+  const points = new Map(getDayRange(days, now).map((day) => [day, { day, prepared: 0, sent: 0 }]));
+
+  for (const row of rows) {
+    for (const [field, key] of [[row.prepared_at, "prepared"], [row.sent_at, "sent"]] as const) {
+      if (!field) continue;
+      const timestamp = new Date(field);
+      if (Number.isNaN(timestamp.getTime())) continue;
+      const point = points.get(timestamp.toISOString().slice(0, 10));
+      if (point) point[key] += 1;
+    }
+  }
+
+  return [...points.values()];
 }

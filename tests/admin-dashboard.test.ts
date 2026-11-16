@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDailyOrderTrend, buildDailyRevenueTrend } from "../src/lib/admin-dashboard";
+import { buildDailyOrderTrend, buildDailyRevenueTrend, buildDailyWhatsappTrend } from "../src/lib/admin-dashboard";
 
 describe("admin dashboard daily order trend", () => {
   it("returns a complete zero-filled range and counts all payment statuses and service types", () => {
@@ -57,5 +57,21 @@ describe("admin dashboard revenue trend", () => {
     ], 1, new Date("2026-10-02T12:00:00.000Z"));
 
     expect(result).toEqual([{ currency: "XOF", points: [{ day: "2026-10-02", amount: 2500 }] }]);
+  });
+});
+
+describe("admin dashboard WhatsApp trend", () => {
+  it("counts prepared and sent messages on their own event dates", () => {
+    const result = buildDailyWhatsappTrend([
+      { prepared_at: "2026-11-14T10:00:00.000Z", sent_at: "2026-11-14T10:05:00.000Z" },
+      { prepared_at: "2026-11-15T10:00:00.000Z", sent_at: null },
+      { prepared_at: "2026-11-13T23:00:00.000Z", sent_at: "2026-11-16T08:00:00.000Z" },
+    ], 3, new Date("2026-11-16T12:00:00.000Z"));
+
+    expect(result).toEqual([
+      { day: "2026-11-14", prepared: 1, sent: 1 },
+      { day: "2026-11-15", prepared: 1, sent: 0 },
+      { day: "2026-11-16", prepared: 0, sent: 1 },
+    ]);
   });
 });

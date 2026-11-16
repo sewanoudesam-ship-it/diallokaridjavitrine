@@ -28,6 +28,7 @@ type DashboardSnapshot = {
     currency: string;
     points: { day: string; amount: number }[];
   }[];
+  whatsappTrend: { day: string; prepared: number; sent: number }[];
   truncated: boolean;
 };
 
@@ -65,6 +66,20 @@ function makeRevenueLine(points: DashboardSnapshot["revenueTrend"][number]["poin
   }).join(" ");
 }
 
+type WhatsappKey = "prepared" | "sent";
+
+function makeWhatsappLine(points: DashboardSnapshot["whatsappTrend"], key: WhatsappKey, width: number, height: number, max: number): string {
+  const left = 24;
+  const top = 16;
+  const plotWidth = width - left * 2;
+  const plotHeight = height - top - 28;
+  return points.map((point, index) => {
+    const x = left + (points.length <= 1 ? 0 : (index / (points.length - 1)) * plotWidth);
+    const y = top + plotHeight - (point[key] / max) * plotHeight;
+    return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(" ");
+}
+
 const trendLabels: Record<TrendKey, string> = {
   orders: "commandes",
   paid: "paiements payés",
@@ -73,6 +88,11 @@ const trendLabels: Record<TrendKey, string> = {
   refunded: "paiements remboursés",
   books: "commandes de livres",
   jewelry: "commandes de bijoux",
+};
+
+const whatsappLabels: Record<WhatsappKey, string> = {
+  prepared: "messages préparés",
+  sent: "messages envoyés",
 };
 
 function ChartSeries({
@@ -171,6 +191,31 @@ function RevenueChart({
   );
 }
 
+function WhatsappSeries({ trend, metric, max }: { trend: DashboardSnapshot["whatsappTrend"]; metric: WhatsappKey; max: number }) {
+  const width = 760;
+  const height = 250;
+  const left = 24;
+  const top = 16;
+  const plotWidth = width - left * 2;
+  const plotHeight = height - top - 28;
+
+  return (
+    <>
+      <path d={makeWhatsappLine(trend, metric, width, height, max)} className={`chart-line chart-line-whatsapp-${metric}`} />
+      {trend.map((point, index) => {
+        const x = left + (trend.length <= 1 ? 0 : (index / (trend.length - 1)) * plotWidth);
+        const y = top + plotHeight - (point[metric] / max) * plotHeight;
+        const date = dateFormat.format(new Date(`${point.day}T12:00:00Z`));
+        return (
+          <circle key={point.day} cx={x} cy={y} r="3.25" className={`chart-point chart-point-whatsapp-${metric}`}>
+            <title>{`${date}: ${numberFormat.format(point[metric])} ${whatsappLabels[metric]}`}</title>
+          </circle>
+        );
+      })}
+    </>
+  );
+}
+
 export function AdminDashboardLive({ adminBasePath }: { adminBasePath: string }) {
   const [days, setDays] = useState(30);
   const [snapshot, setSnapshot] = useState<DashboardSnapshot | null>(null);
@@ -208,6 +253,10 @@ export function AdminDashboardLive({ adminBasePath }: { adminBasePath: string })
   const maxPaymentValue = useMemo(() => Math.max(
     1,
     ...(snapshot?.trend.map((point) => Math.max(point.paid, point.pending, point.rejected, point.refunded)) ?? []),
+  ), [snapshot]);
+  const maxWhatsappValue = useMemo(() => Math.max(
+    1,
+    ...(snapshot?.whatsappTrend.map((point) => Math.max(point.prepared, point.sent)) ?? []),
   ), [snapshot]);
   const updatedAt = snapshot ? new Date(snapshot.updatedAt) : null;
   const cards = snapshot ? [
@@ -313,6 +362,24 @@ export function AdminDashboardLive({ adminBasePath }: { adminBasePath: string })
                   <ChartSeries trend={snapshot.trend} metric="refunded" max={maxPaymentValue} />
                 </svg>
                 <ChartLabels trend={snapshot.trend} />
+              </>
+            )}
+          </div>
+          <div className="dashboard-chart-panel">
+            <div className="dashboard-chart-heading">
+              <div><h3>Activité WhatsApp</h3><p className="muted">Messages préparés et envoyés par jour · {days} derniers jours</p></div>
+            </div>
+            {snapshot.whatsappTrend.every((point) => point.prepared === 0 && point.sent === 0) ? (
+              <div className="dashboard-chart-empty">Aucune activité WhatsApp sur cette période.</div>
+            ) : (
+              <>
+                <div className="dashboard-legend"><span><i className="legend-whatsapp-prepared" />Préparés</span><span><i className="legend-whatsapp-sent" />Envoyés</span></div>
+                <svg className="dashboard-chart" viewBox="0 0 760 250" role="img" aria-label={`Graphique des messages WhatsApp préparés et envoyés sur ${days} jours`}>
+                  <ChartGrid />
+                  <WhatsappSeries trend={snapshot.whatsappTrend} metric="prepared" max={maxWhatsappValue} />
+                  <WhatsappSeries trend={snapshot.whatsappTrend} metric="sent" max={maxWhatsappValue} />
+                </svg>
+                <ChartLabels trend={snapshot.whatsappTrend} />
               </>
             )}
           </div>

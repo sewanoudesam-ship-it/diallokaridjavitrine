@@ -278,6 +278,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .legend-refunded { background: #5273a1; }
 .legend-books { background: #5f5a91; }
 .legend-jewelry { background: #bd6849; }
+.legend-whatsapp-prepared { background: #7552a3; }
+.legend-whatsapp-sent { background: #167c69; }
 .legend-revenue-0 { background: #176b72; }
 .legend-revenue-1 { background: #8054a1; }
 .legend-revenue-2 { background: #a44b32; }
@@ -295,6 +297,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .chart-line-refunded { stroke: #5273a1; stroke-dasharray: 2 5; }
 .chart-line-books { stroke: #5f5a91; }
 .chart-line-jewelry { stroke: #bd6849; }
+.chart-line-whatsapp-prepared { stroke: #7552a3; stroke-dasharray: 6 3; }
+.chart-line-whatsapp-sent { stroke: #167c69; }
 .chart-point { stroke: #fff; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .chart-point-orders { fill: #806521; }
 .chart-point-paid { fill: #248b54; }
@@ -303,6 +307,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .chart-point-refunded { fill: #5273a1; }
 .chart-point-books { fill: #5f5a91; }
 .chart-point-jewelry { fill: #bd6849; }
+.chart-point-whatsapp-prepared { fill: #7552a3; }
+.chart-point-whatsapp-sent { fill: #167c69; }
 .chart-line-revenue-0 { stroke: #176b72; }
 .chart-line-revenue-1 { stroke: #8054a1; }
 .chart-line-revenue-2 { stroke: #a44b32; }
